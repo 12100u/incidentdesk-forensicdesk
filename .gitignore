@@ -182,3 +182,8 @@ cython_debug/
 
 # Keycloak local configuration
 docker-compose.yml
+
+# Private cryptographic keys
+keys/
+*.pem
+*.key
