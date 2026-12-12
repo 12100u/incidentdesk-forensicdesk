@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IncidentDesk | 사고 관리</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: #e5e7eb;
+        }
+
+        header {
+            padding: 22px 8%;
+            background: #172337;
+            border-bottom: 1px solid #29384d;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #60a5fa;
+            font-size: 24px;
+        }
+
+        main {
+            width: 85%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h2 {
+            font-size: 28px;
+        }
+
+        .heading p {
+            color: #94a3b8;
+        }
+
+        .card {
+            background: #1b293d;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: #93c5fd;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            color: #cbd5e1;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #101827;
+            color: white;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .register-button {
+            background: #2563eb;
+        }
+
+        .register-button:hover {
+            background: #1d4ed8;
+        }
+
+        .verify-button {
+            background: #0f766e;
+        }
+
+        .verify-button:hover {
+            background: #115e59;
+        }
+
+        .incident {
+            padding: 18px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .incident:last-child {
+            border-bottom: none;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .hash {
+            color: #86efac;
+            overflow-wrap: anywhere;
+            font-size: 12px;
+        }
+
+        .message {
+            padding: 12px;
+            background: #123d35;
+            border-radius: 7px;
+            color: #86efac;
+            margin-bottom: 15px;
+        }
+
+        .report-box {
+            margin-top: 15px;
+            padding: 15px;
+            background: #14243a;
+            border-radius: 8px;
+            border: 1px solid #334155;
+        }
+
+        .report-content {
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>IncidentDesk</h1>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h2>보안 사고 관리</h2>
+        <p>보안 사고를 등록하고 증거 파일 및 분석 보고서를 관리합니다.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+
+        <h3>새로운 사고 등록</h3>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>사고 제목</label>
+            <input
+                type="text"
+                name="title"
+                placeholder="예: 비정상적인 로그인 시도"
+                required
+            >
+
+            <label>사고 상세 내용</label>
+            <textarea
+                name="description"
+                placeholder="사고 발생 내용과 확인된 사항을 입력하세요."
+            ></textarea>
+
+            <label>심각도</label>
+            <select name="severity">
+                <option value="낮음">낮음</option>
+                <option value="보통" selected>보통</option>
+                <option value="높음">높음</option>
+                <option value="긴급">긴급</option>
+            </select>
+
+            <label>증거 파일 첨부</label>
+            <input type="file" name="evidence">
+
+            <button type="submit" class="register-button">
+                사고 등록하기
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h3>등록된 사고 목록</h3>
+
+        {% if incidents %}
+
+            {% for incident in incidents %}
+
+                <div class="incident">
+
+                    <h4>
+                        #{{ incident.id }} {{ incident.title }}
+                    </h4>
+
+                    <p>{{ incident.description }}</p>
+
+                    <p class="muted">
+                        심각도: {{ incident.severity }}
+                        | 상태: {{ incident.status }}
+                    </p>
+
+                    {% if incident.evidence_original_name %}
+
+                        <p class="muted">
+                            증거 파일:
+                            {{ incident.evidence_original_name }}
+                        </p>
+
+                        <p class="hash">
+                            SHA-256: {{ incident.evidence_sha256 }}
+                        </p>
+
+                    {% else %}
+
+                        <p class="muted">
+                            첨부된 증거 파일 없음
+                        </p>
+
+                    {% endif %}
+
+                    {% if incident.analysis_report and incident.report_signature %}
+
+                        <div class="report-box">
+
+                            <h4>분석 보고서</h4>
+
+                            <p class="report-content">{{ incident.analysis_report }}</p>
+
+                            <p class="muted">
+                                보고서 SHA-256
+                            </p>
+
+                            <p class="hash">
+                                {{ incident.report_sha256 }}
+                            </p>
+
+                            <p class="muted">
+                                서명 생성 시간: {{ incident.signed_at }}
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="/verify-report/{{ incident.id }}"
+                            >
+                                <button
+                                    type="submit"
+                                    class="verify-button"
+                                >
+                                    ECDSA 전자서명 검증
+                                </button>
+                            </form>
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="muted">
+                            아직 분석 보고서가 작성되지 않았습니다.
+                        </p>
+
+                    {% endif %}
+
+                    <p class="muted">
+                        등록 시간: {{ incident.created_at }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="muted">
+                아직 등록된 사고가 없습니다.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

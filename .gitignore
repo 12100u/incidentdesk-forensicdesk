@@ -180,10 +180,11 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 
-# Keycloak local configuration
-docker-compose.yml
-
 # Private cryptographic keys
 keys/
 *.pem
 *.key
+
+# Database and uploaded evidence
+*.db
+uploads/

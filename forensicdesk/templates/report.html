@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForensicDesk | 분석 보고서</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: #e5e7eb;
+        }
+
+        header {
+            padding: 22px 8%;
+            background: #172337;
+            border-bottom: 1px solid #29384d;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #60a5fa;
+        }
+
+        main {
+            width: 85%;
+            max-width: 900px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: #1b293d;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        h2, h3 {
+            color: #93c5fd;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 260px;
+            padding: 15px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #101827;
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.7;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 18px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .hash {
+            color: #86efac;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        .report-content {
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+
+        .success {
+            padding: 14px;
+            background: #123d35;
+            color: #86efac;
+            border-radius: 7px;
+        }
+
+        a {
+            color: #93c5fd;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ForensicDesk</h1>
+</header>
+
+<main>
+
+    <p><a href="/cases">← 사고 목록으로 돌아가기</a></p>
+
+    <section class="card">
+        <h2>분석 보고서 작성</h2>
+
+        <p><strong>사고 번호:</strong> #{{ incident.id }}</p>
+        <p><strong>사고 제목:</strong> {{ incident.title }}</p>
+        <p><strong>심각도:</strong> {{ incident.severity }}</p>
+
+        <p class="muted">
+            증거 파일을 분석한 결과와 조사 내용을 작성해 주세요.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>분석 내용</h3>
+
+        <form method="POST">
+
+            <label for="report">분석 보고서 내용</label>
+
+            <textarea
+                id="report"
+                name="report"
+                placeholder="1. 분석 개요&#10;2. 증거 분석 결과&#10;3. 확인된 사항&#10;4. 최종 결론"
+                required
+            >{{ incident.analysis_report or '' }}</textarea>
+
+            <button type="submit">
+                보고서 저장 및 전자서명
+            </button>
+
+        </form>
+    </section>
+
+    {% if incident.analysis_report %}
+
+    <section class="card">
+        <div class="success">
+            전자서명이 생성된 보고서입니다.
+        </div>
+
+        <h3>저장된 분석 보고서</h3>
+
+        <div class="report-content">{{ incident.analysis_report }}</div>
+
+        <h3>보고서 SHA-256</h3>
+        <p class="hash">{{ incident.report_sha256 }}</p>
+
+        <p class="muted">
+            서명 생성 시간: {{ incident.signed_at }}
+        </p>
+
+        <p class="muted">
+            ECDSA 전자서명 데이터가 데이터베이스에 저장되어 있습니다.
+        </p>
+    </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

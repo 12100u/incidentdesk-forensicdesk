@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForensicDesk | 포렌식 분석</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: #e5e7eb;
+        }
+
+        header {
+            padding: 22px 8%;
+            background: #172337;
+            border-bottom: 1px solid #29384d;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #60a5fa;
+        }
+
+        main {
+            width: 85%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        .heading {
+            margin-bottom: 28px;
+        }
+
+        .heading h2 {
+            font-size: 28px;
+        }
+
+        .heading p {
+            color: #94a3b8;
+        }
+
+        .card {
+            background: #1b293d;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: #93c5fd;
+        }
+
+        .muted {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .hash {
+            color: #86efac;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        button,
+        .report-button {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .verify-button {
+            background: #2563eb;
+        }
+
+        .verify-button:hover {
+            background: #1d4ed8;
+        }
+
+        .report-button {
+            background: #0f766e;
+        }
+
+        .report-button:hover {
+            background: #115e59;
+        }
+
+        .message {
+            padding: 14px;
+            background: #123d35;
+            color: #86efac;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .incident {
+            padding: 18px 0;
+            border-bottom: 1px solid #334155;
+        }
+
+        .incident:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ForensicDesk</h1>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h2>디지털 포렌식 분석</h2>
+        <p>
+            등록된 보안 사고와 증거 파일의 무결성을 확인합니다.
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+
+        <h3>등록된 보안 사고</h3>
+
+        {% if incidents %}
+
+            {% for incident in incidents %}
+
+                <div class="incident">
+
+                    <h3>
+                        #{{ incident.id }} {{ incident.title }}
+                    </h3>
+
+                    <p>
+                        {{ incident.description }}
+                    </p>
+
+                    <p class="muted">
+                        심각도: {{ incident.severity }}
+                        | 상태: {{ incident.status }}
+                    </p>
+
+                    {% if incident.evidence_original_name %}
+
+                        <p class="muted">
+                            증거 파일:
+                            {{ incident.evidence_original_name }}
+                        </p>
+
+                        <p class="hash">
+                            SHA-256:
+                            {{ incident.evidence_sha256 }}
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="/verify/{{ incident.id }}"
+                        >
+                            <button
+                                type="submit"
+                                class="verify-button"
+                            >
+                                증거 무결성 검사
+                            </button>
+                        </form>
+
+                    {% else %}
+
+                        <p class="muted">
+                            첨부된 증거 파일이 없습니다.
+                        </p>
+
+                    {% endif %}
+
+                    <a
+                        href="/report/{{ incident.id }}"
+                        class="report-button"
+                    >
+                        분석 보고서 작성 / 확인
+                    </a>
+
+                    <p class="muted">
+                        등록 시간: {{ incident.created_at }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="muted">
+                등록된 사고가 없습니다.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>
