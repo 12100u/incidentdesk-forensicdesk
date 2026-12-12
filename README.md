@@ -111,27 +111,25 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
+
 ### 5) 환경변수 설정
 
-프로젝트 최상위 폴더에 `.env` 파일을 생성하고 다음 항목을 설정합니다.
+프로젝트 최상위 폴더에서 예시 환경변수 파일을 복사합니다.
 
-```dotenv
-KEYCLOAK_SERVER=http://localhost:8080
-KEYCLOAK_REALM=incident-forensic
+PowerShell 기준:
 
-INCIDENT_CLIENT_ID=incidentdesk
-INCIDENT_CLIENT_SECRET=발급받은_IncidentDesk_Client_Secret
-
-FORENSIC_CLIENT_ID=forensicdesk
-FORENSIC_CLIENT_SECRET=발급받은_ForensicDesk_Client_Secret
-
-FLASK_SECRET_KEY=직접_생성한_긴_비밀키
-
-KEYCLOAK_ADMIN_USERNAME=admin
-KEYCLOAK_ADMIN_PASSWORD=직접_설정한_관리자_비밀번호
+```powershell
+Copy-Item .env.example .env
 ```
 
-위 값은 설정 예시이며 실제 Client Secret과 비밀번호를 입력해야 합니다.
+생성된 `.env` 파일을 열고 다음 항목을 실제 환경에 맞게 수정합니다.
+
+- IncidentDesk Client Secret
+- ForensicDesk Client Secret
+- Flask Secret Key
+- Keycloak 관리자 계정 및 비밀번호
+
+실제 비밀정보가 포함된 `.env` 파일은 GitHub에 업로드하지 않습니다.
 
 ### 6) Keycloak 실행
 
