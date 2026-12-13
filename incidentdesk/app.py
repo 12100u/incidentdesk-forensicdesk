@@ -16,7 +16,7 @@ from werkzeug.utils import secure_filename
 
 from shared.auth import create_app
 from shared.database import get_db_connection, init_db
-from shared.crypto_utils import verify_report
+from incidentdesk.crypto_verify import verify_report
 
 
 # IncidentDesk 생성

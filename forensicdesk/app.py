@@ -14,8 +14,7 @@ from flask import (
 
 from shared.auth import create_app
 from shared.database import get_db_connection, init_db
-from shared.crypto_utils import sign_report
-
+from forensicdesk.crypto_sign import sign_report
 
 # ForensicDesk 생성
 app = create_app(

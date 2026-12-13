@@ -3,7 +3,7 @@ import hashlib
 import hmac
 
 from shared.database import get_db_connection
-from shared.crypto_utils import verify_report
+from incidentdesk.crypto_verify import verify_report
 
 
 # 데이터베이스에서 전자서명이 생성된 보고서 가져오기

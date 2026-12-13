@@ -182,7 +182,6 @@ cython_debug/
 
 # Private cryptographic keys
 keys/
-*.pem
 *.key
 
 # Database and uploaded evidence
